@@ -646,7 +646,6 @@ setLoading("registerButton",false);
 };
 
 // LOGIN
-
 window.login = async function(){
 
 const email = document.getElementById("loginEmail").value.trim();
@@ -669,26 +668,23 @@ auth,email,password
 
 await reload(result.user);
 
-message("Umeingia kikamilifu!");
+// Dashboard itafunguliwa na onAuthStateChanged.
+// Hatutaonyesha ujumbe wa mafanikio kabla ya kuthibitisha profile.
 
 }catch(error){
 
 console.error(error);
 
-if(error.code === "auth/invalid-credential" ||
+if(
+error.code === "auth/invalid-credential" ||
 error.code === "auth/user-not-found" ||
-error.code === "auth/wrong-password"){
-
+error.code === "auth/wrong-password"
+){
 message("Email au password si sahihi.");
-
 }else if(error.code === "auth/too-many-requests"){
-
 message("Umejaribu mara nyingi. Subiri kidogo.");
-
 }else{
-
 message("Imeshindikana kuingia: "+error.message);
-
 }
 
 }finally{
@@ -698,6 +694,7 @@ setLoading("loginButton",false);
 }
 
 };
+
 
 // FORGOT PASSWORD
 
