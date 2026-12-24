@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="sw">
 <head>
@@ -6,14 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101827">
 <title>ZAK CHAT</title>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f2f5fa;color:#182235}
 header{background:#101827;color:white;padding:22px 15px;text-align:center}
 .logo{font-size:29px;font-weight:bold;color:#42d392}
 header p{font-size:13px;margin-top:6px}
-.container{max-width:650px;margin:auto;padding:15px}
+.container{max-width:700px;margin:auto;padding:15px}
 .card{background:white;padding:18px;border-radius:15px;margin-bottom:15px;box-shadow:0 3px 12px #0000000c}
 h2{font-size:20px;margin-bottom:13px}
 h3{margin-bottom:8px}
@@ -38,242 +36,197 @@ nav button{font-size:13px;padding:12px 5px;margin:0}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 footer{text-align:center;padding:20px;color:#777;font-size:12px}
 .notice{background:#fff6df;padding:12px;border-radius:9px;margin:10px 0;font-size:13px}
+.member{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f5}
+.avatar{width:44px;height:44px;border-radius:50%;background:#dff7eb;color:#087b4b;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.member-info{flex:1;min-width:0}
+.member-info p{overflow-wrap:anywhere}
+.online{color:#0b9b60;font-size:12px;font-weight:bold}
+.offline{color:#7b8492;font-size:12px}
 </style>
 </head>
-
 <body>
-
 <header>
-<div class="logo">ZAK CHAT</div>
-<p>Connect • Chat • Learn • Earn</p>
+  <div class="logo">ZAK CHAT</div>
+  <p>Connect • Chat • Learn • Earn</p>
 </header>
 
 <main class="container">
+  <div class="card center">
+    <h2 id="welcome">Karibu ZAK CHAT</h2>
+    <p id="intro">Ungana na watu duniani na jifunze lugha mpya.</p>
+    <button onclick="toggleLanguage()" class="secondary">Kiswahili / English</button>
+  </div>
 
-<div class="card center">
-<h2 id="welcome">Karibu ZAK CHAT</h2>
-<p id="intro">Ungana na watu duniani na jifunze lugha mpya.</p>
-<button onclick="toggleLanguage()" class="secondary">Kiswahili / English</button>
-</div>
+  <section id="auth">
+    <div class="card" id="loginCard">
+      <h2>Ingia kwenye akaunti</h2>
+      <input id="loginEmail" type="email" placeholder="Email" autocomplete="email">
+      <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
+      <button id="loginButton" onclick="login()">Ingia</button>
+      <button class="secondary" onclick="forgotPassword()">Forgot Password / Umesahau Password?</button>
+      <p class="small">Huna akaunti?</p>
+      <button class="secondary" onclick="showRegister()">Jisajili</button>
+    </div>
 
-<section id="auth">
+    <div class="card hidden" id="register">
+      <h2>Fungua akaunti mpya</h2>
+      <input id="regName" placeholder="Jina lako">
+      <input id="regUsername" placeholder="Username (mfano msigwa)">
+      <input id="regEmail" type="email" placeholder="Email">
+      <input id="regPhone" type="tel" placeholder="Namba ya simu">
+      <input id="regPassword" type="password" placeholder="Password (angalau herufi 6)">
+      <select id="regCountry">
+        <option value="">Chagua nchi</option>
+        <option value="Tanzania">Tanzania</option>
+        <option value="Kenya">Kenya</option>
+        <option value="Uganda">Uganda</option>
+        <option value="United States">United States</option>
+        <option value="United Kingdom">United Kingdom</option>
+        <option value="Other">Other</option>
+      </select>
+      <button id="registerButton" onclick="register()">Jisajili</button>
+      <button class="secondary" onclick="showLogin()">Rudi Login</button>
+    </div>
+    <p id="message" role="status" aria-live="polite"></p>
+  </section>
 
-<div class="card" id="loginCard">
-<h2>Ingia kwenye akaunti</h2>
+  <section id="dashboard" class="hidden">
+    <div class="card">
+      <h2 id="hello">Karibu!</h2>
+      <p id="userEmail" class="small"></p>
+      <p id="accountRole" class="green">ZAK CHAT MEMBER</p>
+      <div id="verificationNotice" class="notice hidden">
+        Email yako bado haijathibitishwa.
+        <button onclick="resendVerification()">Tuma tena uthibitisho</button>
+        <button class="secondary" onclick="checkVerification()">Nimeshathibitisha</button>
+      </div>
+    </div>
 
-<input id="loginEmail" type="email" placeholder="Email" autocomplete="email">
-<input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
+    <nav>
+      <button onclick="showPage('home')">Home</button>
+      <button onclick="showPage('members')">People</button>
+      <button onclick="showPage('chat')">Chats</button>
+      <button onclick="showPage('learn')">Learn</button>
+      <button onclick="showPage('wallet')">Wallet</button>
+      <button onclick="showPage('spin')">ZAK SPIN</button>
+      <button onclick="showPage('profile')">Profile</button>
+      <button id="adminButton" class="hidden" onclick="showPage('admin')">Admin</button>
+    </nav>
 
-<button id="loginButton" onclick="login()">Ingia</button>
-<button class="secondary" onclick="forgotPassword()">Forgot Password / Umesahau Password?</button>
+    <div id="home" class="page">
+      <div class="card">
+        <h2>Dashboard</h2>
+        <p>Karibu kwenye familia ya ZAK CHAT.</p>
+        <button onclick="showPage('members')">Tafuta wanachama</button>
+      </div>
+      <div class="stat">
+        <div class="card"><h3>Wallet</h3><p class="green">TSh 0</p></div>
+        <div class="card"><h3>Chats</h3><p id="chatCount">0</p></div>
+        <div class="card"><h3>Community</h3><p id="memberCount">0</p></div>
+        <div class="card"><h3>Notifications</h3><p>0</p></div>
+      </div>
+    </div>
 
-<p class="small">Huna akaunti?</p>
-<button class="secondary" onclick="showRegister()">Jisajili</button>
-</div>
+    <div id="members" class="page hidden">
+      <div class="card">
+        <h2>Community Members</h2>
+        <p class="small">Majina, picha, nchi na lugha pekee ndizo zinazoonekana hapa. Email, simu na salio hubaki private.</p>
+        <input id="memberSearch" placeholder="Tafuta jina, username au nchi..." oninput="filterMembers()">
+        <button id="refreshMembersButton" onclick="loadMembers()">Refresh members</button>
+        <p id="membersMessage" class="small"></p>
+        <div id="membersList"></div>
+      </div>
+    </div>
 
-<div class="card hidden" id="register">
-<h2>Fungua akaunti mpya</h2>
+    <div id="chat" class="page hidden">
+      <div class="card">
+        <h2>Private Chats</h2>
+        <p class="small">Chagua mwanachama kwenye People ili kuanza mazungumzo, au weka UID yake hapa.</p>
+        <input id="recipientUid" placeholder="Member UID">
+        <input id="chatMessage" placeholder="Andika ujumbe...">
+        <button id="sendButton" onclick="sendMessage()">Tuma Ujumbe</button>
+        <div class="notice">Ujumbe unaweza kusomwa na washiriki wa mazungumzo pekee.</div>
+        <h3>Ujumbe wako</h3>
+        <div id="chatMessages"></div>
+      </div>
+    </div>
 
-<input id="regName" placeholder="Jina lako">
-<input id="regEmail" type="email" placeholder="Email">
-<input id="regPhone" type="tel" placeholder="Namba ya simu">
-<input id="regPassword" type="password" placeholder="Password (angalau herufi 6)">
+    <div id="learn" class="page hidden">
+      <div class="card">
+        <h2>Learn Kiswahili</h2>
+        <h3>Salamu / Greetings</h3>
+        <p>Hello = Habari</p><p>Thank you = Asante</p>
+        <p>How are you? = Habari yako?</p><p>Good morning = Habari za asubuhi</p>
+        <p>Good night = Usiku mwema</p><p>Welcome = Karibu</p>
+      </div>
+    </div>
 
-<select id="regCountry">
-<option value="">Chagua nchi</option>
-<option value="Tanzania">Tanzania</option>
-<option value="Kenya">Kenya</option>
-<option value="Uganda">Uganda</option>
-<option value="United States">United States</option>
-<option value="United Kingdom">United Kingdom</option>
-<option value="Other">Other</option>
-</select>
+    <div id="wallet" class="page hidden">
+      <div class="card">
+        <h2>My Wallet</h2>
+        <h1 class="green">TSh 0</h1>
+        <p>Salio lako la sasa.</p>
+        <div class="notice">Wallet na malipo bado hayajaunganishwa na mfumo wa uthibitishaji wa malipo. Hakuna fedha zinazotolewa mpaka malipo na mapato yawe yamethibitishwa.</div>
+        <h3>Malipo</h3>
+        <p class="small">Muunganisho wa HaloPesa utahitaji uthibitisho kupitia mfumo rasmi wa malipo.</p>
+        <h3>Kutoa fedha</h3>
+        <p class="small">Njia za kutoa fedha zitaunganishwa baada ya mfumo salama wa miamala kukamilika.</p>
+      </div>
+    </div>
 
-<button id="registerButton" onclick="register()">Jisajili</button>
-<button class="secondary" onclick="showLogin()">Rudi Login</button>
-</div>
+    <div id="spin" class="page hidden">
+      <div class="card center">
+        <h2>ZAK SPIN</h2><p>Sehemu ya michezo na zawadi.</p>
+        <button onclick="spinDemo()">Zungusha</button>
+        <p id="spinMessage" class="small"></p>
+        <p class="small">Zawadi zitatolewa kulingana na mapato halisi na masharti ya kampuni.</p>
+      </div>
+    </div>
 
-<p id="message" role="status" aria-live="polite"></p>
-</section>
+    <div id="profile" class="page hidden">
+      <div class="card">
+        <h2>My Profile</h2>
+        <p id="profileName"></p><p id="profileUsername"></p>
+        <p id="profileEmail"></p><p id="profilePhone"></p>
+        <p id="profileCountry"></p><p id="profileStatus" class="green"></p>
+        <p id="profileVerification"></p>
+        <button onclick="logout()" class="danger">Logout</button>
+      </div>
+    </div>
 
-<section id="dashboard" class="hidden">
-
-<div class="card">
-<h2 id="hello">Karibu!</h2>
-<p id="userEmail" class="small"></p>
-<p id="accountRole" class="green">ZAK CHAT MEMBER</p>
-
-<div id="verificationNotice" class="notice hidden">
-Email yako bado haijathibitishwa.
-<button onclick="resendVerification()">Tuma tena uthibitisho</button>
-<button class="secondary" onclick="checkVerification()">Nimeshathibitisha</button>
-</div>
-</div>
-
-<nav>
-<button onclick="showPage('home')">Home</button>
-<button onclick="showPage('chat')">Chats</button>
-<button onclick="showPage('learn')">Learn</button>
-<button onclick="showPage('wallet')">Wallet</button>
-<button onclick="showPage('spin')">ZAK SPIN</button>
-<button onclick="showPage('profile')">Profile</button>
-<button id="adminButton" class="hidden" onclick="showPage('admin')">Admin</button>
-</nav>
-
-<div id="home" class="page">
-<div class="card">
-<h2>Dashboard</h2>
-<p>Karibu kwenye familia ya ZAK CHAT.</p>
-</div>
-
-<div class="stat">
-<div class="card">
-<h3>Wallet</h3>
-<p class="green">TSh 0</p>
-</div>
-<div class="card">
-<h3>Chats</h3>
-<p id="chatCount">0</p>
-</div>
-<div class="card">
-<h3>Followers</h3>
-<p>0</p>
-</div>
-<div class="card">
-<h3>Notifications</h3>
-<p>0</p>
-</div>
-</div>
-</div>
-
-<div id="chat" class="page hidden">
-<div class="card">
-<h2>Private Chats</h2>
-
-<p class="small">Weka UID ya mwanachama unayetaka kumtumia ujumbe.</p>
-<input id="recipientUid" placeholder="Member UID">
-
-<input id="chatMessage" placeholder="Andika ujumbe...">
-<button id="sendButton" onclick="sendMessage()">Tuma Ujumbe</button>
-
-<div class="notice">
-Ujumbe unaonekana kwa washiriki wa mazungumzo tu kulingana na Firestore Rules.
-</div>
-
-<h3>Ujumbe wako</h3>
-<div id="chatMessages"></div>
-</div>
-</div>
-
-<div id="learn" class="page hidden">
-<div class="card">
-<h2>Learn Kiswahili</h2>
-<h3>Salamu / Greetings</h3>
-<p>Hello = Habari</p>
-<p>Thank you = Asante</p>
-<p>How are you? = Habari yako?</p>
-<p>Good morning = Habari za asubuhi</p>
-<p>Good night = Usiku mwema</p>
-<p>Welcome = Karibu</p>
-</div>
-</div>
-
-<div id="wallet" class="page hidden">
-<div class="card">
-<h2>My Wallet</h2>
-<h1 class="green">TSh 0</h1>
-<p>Salio lako la sasa.</p>
-<div class="notice">
-Wallet bado haijaunganishwa na mfumo wa malipo.
-Hakuna fedha zinazotolewa mpaka malipo na mapato
-yawe yamethibitishwa.
-</div>
-<h3>Malipo</h3>
-<p class="small">Muunganisho wa Halopesa utahitaji uthibitisho wa malipo kupitia mfumo rasmi.</p>
-<h3>Kutoa fedha</h3>
-<p class="small">Njia za kutoa fedha zitaunganishwa baada ya mfumo wa miamala kukamilika.</p>
-</div>
-</div>
-
-<div id="spin" class="page hidden">
-<div class="card center">
-<h2>ZAK SPIN</h2>
-<p>Sehemu ya michezo na zawadi.</p>
-<button onclick="spinDemo()">Zungusha</button>
-<p id="spinMessage" class="small"></p>
-<p class="small">Zawadi zitatolewa kulingana na mapato halisi na masharti ya kampuni.</p>
-</div>
-</div>
-
-<div id="profile" class="page hidden">
-<div class="card">
-<h2>My Profile</h2>
-<p id="profileName"></p>
-<p id="profileEmail"></p>
-<p id="profilePhone"></p>
-<p id="profileCountry"></p>
-<p id="profileStatus" class="green"></p>
-<p id="profileVerification"></p>
-<button onclick="logout()" class="danger">Logout</button>
-</div>
-</div>
-
-<div id="admin" class="page hidden">
-<div class="card">
-<h2>ZAK CHAT Admin</h2>
-<p class="green">Administrator account detected.</p>
-<p>Karibu kwenye maandalizi ya Admin Dashboard.</p>
-<p class="small">Usimamizi wa wanachama, miamala na ruhusa utaongezwa kwa hatua zinazofuata.</p>
-</div>
-</div>
-
-</section>
+    <div id="admin" class="page hidden">
+      <div class="card">
+        <h2>ZAK CHAT Admin</h2>
+        <p class="green">Super Admin account detected.</p>
+        <p>Karibu kwenye maandalizi ya Admin Dashboard.</p>
+        <p class="small">Wallet, malipo na mabadiliko ya mamlaka yanahitaji backend salama. Usimamizi wa fedha haujawezeshwa kwenye ukurasa huu.</p>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer>
-ZAK CHAT MVP © 2026
-<br>Connect • Chat • Learn
-</footer>
+<footer>ZAK CHAT © 2026<br>Connect • Chat • Learn</footer>
 
 <script type="module">
-
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import {
-getAuth,
-createUserWithEmailAndPassword,
-signInWithEmailAndPassword,
-sendPasswordResetEmail,
-sendEmailVerification,
-signOut,
-onAuthStateChanged,
-reload
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  sendPasswordResetEmail, sendEmailVerification, signOut,
+  onAuthStateChanged, reload, getIdToken
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-
 import {
-getFirestore,
-doc,
-setDoc,
-getDoc,
-updateDoc,
-serverTimestamp,
-collection,
-addDoc,
-query,
-where,
-onSnapshot
+  getFirestore, doc, setDoc, getDoc, updateDoc, serverTimestamp,
+  collection, addDoc, query, where, onSnapshot, getDocs
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
-// FIREBASE CONFIG
-
 const firebaseConfig = {
-apiKey: "AIzaSyDtotuLK6O2OEyNdEp45VYzyTmPkzsQCBU",
-authDomain: "zak-chat-a36ad.firebaseapp.com",
-projectId: "zak-chat-a36ad",
-storageBucket: "zak-chat-a36ad.firebasestorage.app",
-messagingSenderId: "275291799184",
-appId: "1:275291799184:web:d9a7182c14afc10989a215"
+  apiKey: "AIzaSyDtotuLK6O2OEyNdEp45VYzyTmPkzsQCBU",
+  authDomain: "zak-chat-a36ad.firebaseapp.com",
+  projectId: "zak-chat-a36ad",
+  storageBucket: "zak-chat-a36ad.firebasestorage.app",
+  messagingSenderId: "275291799184",
+  appId: "1:275291799184:web:d9a7182c14afc10989a215"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -284,513 +237,311 @@ const ADMIN_UID = "QSk0iY3CiTYnn7LVKCv023dOJ4A2";
 let currentLanguage = "sw";
 let registrationInProgress = false;
 let stopChatListener = null;
+let cachedMembers = [];
 
-// MESSAGE
-
-function message(text){
-document.getElementById("message").textContent = text;
-}
-
-function setLoading(id,loading){
-document.getElementById(id).disabled = loading;
-}
-
-// LANGUAGE
+function message(text){ document.getElementById("message").textContent = text; }
+function setLoading(id,loading){ document.getElementById(id).disabled = loading; }
 
 const translations = {
-sw:{
-welcome:"Karibu ZAK CHAT",
-intro:"Ungana na watu duniani na jifunze lugha mpya."
-},
-en:{
-welcome:"Welcome to ZAK CHAT",
-intro:"Connect with people worldwide and learn new languages."
-}
+  sw:{welcome:"Karibu ZAK CHAT",intro:"Ungana na watu duniani na jifunze lugha mpya."},
+  en:{welcome:"Welcome to ZAK CHAT",intro:"Connect with people worldwide and learn new languages."}
 };
-
 window.toggleLanguage = function(){
-currentLanguage = currentLanguage === "sw" ? "en" : "sw";
-document.documentElement.lang = currentLanguage;
-document.getElementById("welcome").textContent =
-translations[currentLanguage].welcome;
-document.getElementById("intro").textContent =
-translations[currentLanguage].intro;
+  currentLanguage = currentLanguage === "sw" ? "en" : "sw";
+  document.documentElement.lang = currentLanguage;
+  document.getElementById("welcome").textContent = translations[currentLanguage].welcome;
+  document.getElementById("intro").textContent = translations[currentLanguage].intro;
 };
-
-// AUTH SCREENS
 
 window.showRegister = function(){
-document.getElementById("register").classList.remove("hidden");
-document.getElementById("loginCard").classList.add("hidden");
-message("");
+  document.getElementById("register").classList.remove("hidden");
+  document.getElementById("loginCard").classList.add("hidden");
+  message("");
 };
-
 window.showLogin = function(){
-document.getElementById("register").classList.add("hidden");
-document.getElementById("loginCard").classList.remove("hidden");
-message("");
+  document.getElementById("register").classList.add("hidden");
+  document.getElementById("loginCard").classList.remove("hidden");
+  message("");
 };
 
-// REGISTER
+function cleanUsername(value, fallback){
+  const cleaned = (value || "").toLowerCase().trim().replace(/[^a-z0-9_]/g,"").slice(0,24);
+  return cleaned || ("member_" + fallback.slice(0,6).toLowerCase());
+}
+
+async function savePublicProfile(user, privateData){
+  const username = cleanUsername(privateData.username || privateData.name, user.uid);
+  const publicData = {
+    uid:user.uid,
+    name:(privateData.name || "Member").toString().slice(0,80),
+    username,
+    photoUrl:(privateData.photoUrl || "").toString().slice(0,500),
+    country:(privateData.country || "").toString().slice(0,60),
+    language:(privateData.language || "sw").toString().slice(0,30),
+    isOnline:true,
+    lastSeen:serverTimestamp(),
+    updatedAt:serverTimestamp()
+  };
+  await setDoc(doc(db,"publicProfiles",user.uid),publicData,{merge:true});
+  return publicData;
+}
 
 window.register = async function(){
-
-const name = document.getElementById("regName").value.trim();
-const email = document.getElementById("regEmail").value.trim();
-const phone = document.getElementById("regPhone").value.trim();
-const password = document.getElementById("regPassword").value;
-const country = document.getElementById("regCountry").value;
-
-if(!name || !email || !phone || !password || !country){
-message("Tafadhali jaza sehemu zote.");
-return;
-}
-
-if(password.length < 6){
-message("Password iwe na angalau herufi 6.");
-return;
-}
-
-setLoading("registerButton",true);
-registrationInProgress = true;
-
-try{
-
-message("Tunasajili akaunti yako...");
-
-const result = await createUserWithEmailAndPassword(
-auth,email,password
-);
-
-const user = result.user;
-
-await setDoc(doc(db,"users",user.uid),{
-uid:user.uid,
-name:name,
-email:user.email,
-phone:phone,
-country:country,
-role:"member",
-accountType:"member",
-status:"active",
-language:"sw",
-balance:0,
-emailVerified:false,
-isOnline:true,
-createdAt:serverTimestamp(),
-lastSeen:serverTimestamp()
-});
-
-await sendEmailVerification(user);
-
-document.getElementById("regName").value="";
-document.getElementById("regEmail").value="";
-document.getElementById("regPhone").value="";
-document.getElementById("regPassword").value="";
-document.getElementById("regCountry").value="";
-
-message("Akaunti imefunguliwa. Angalia email yako kuthibitisha akaunti.");
-
-await loadDashboard(user);
-
-}catch(error){
-
-console.error(error);
-
-if(error.code === "auth/email-already-in-use"){
-message("Email hii tayari imesajiliwa.");
-}else if(error.code === "auth/invalid-email"){
-message("Email uliyoandika si sahihi.");
-}else if(error.code === "auth/weak-password"){
-message("Password yako ni dhaifu.");
-}else{
-message("Hitilafu: "+error.message);
-}
-
-}finally{
-registrationInProgress = false;
-setLoading("registerButton",false);
-}
-
+  const name = document.getElementById("regName").value.trim();
+  const usernameInput = document.getElementById("regUsername").value.trim();
+  const email = document.getElementById("regEmail").value.trim();
+  const phone = document.getElementById("regPhone").value.trim();
+  const password = document.getElementById("regPassword").value;
+  const country = document.getElementById("regCountry").value;
+  if(!name || !email || !phone || !password || !country){
+    message("Tafadhali jaza jina, email, simu, password na nchi."); return;
+  }
+  if(password.length < 6){ message("Password iwe na angalau herufi 6."); return; }
+  setLoading("registerButton",true);
+  registrationInProgress = true;
+  try{
+    message("Tunasajili akaunti yako...");
+    const result = await createUserWithEmailAndPassword(auth,email,password);
+    const user = result.user;
+    const username = cleanUsername(usernameInput || name,user.uid);
+    const userData = {
+      uid:user.uid,name,email:user.email,phone,country,
+      role:"member",accountType:"member",status:"active",
+      language:"sw",balance:0,emailVerified:false,isOnline:true,
+      createdAt:serverTimestamp(),lastSeen:serverTimestamp(),
+      username,photoUrl:"",gender:"not_specified"
+    };
+    await setDoc(doc(db,"users",user.uid),userData);
+    await savePublicProfile(user,userData);
+    await sendEmailVerification(user);
+    ["regName","regUsername","regEmail","regPhone","regPassword"].forEach(id=>document.getElementById(id).value="");
+    document.getElementById("regCountry").value="";
+    message("Akaunti imefunguliwa. Angalia email yako kuthibitisha akaunti.");
+    await loadDashboard(user);
+  }catch(error){
+    console.error(error);
+    if(error.code==="auth/email-already-in-use") message("Email hii tayari imesajiliwa.");
+    else if(error.code==="auth/invalid-email") message("Email uliyoandika si sahihi.");
+    else if(error.code==="auth/weak-password") message("Password yako ni dhaifu.");
+    else message("Hitilafu: "+error.message);
+  }finally{
+    registrationInProgress=false;
+    setLoading("registerButton",false);
+  }
 };
-
-// LOGIN
 
 window.login = async function(){
-
-const email = document.getElementById("loginEmail").value.trim();
-const password = document.getElementById("loginPassword").value;
-
-if(!email || !password){
-message("Weka email na password.");
-return;
-}
-
-setLoading("loginButton",true);
-
-try{
-message("Tunaingia kwenye akaunti...");
-const result = await signInWithEmailAndPassword(auth,email,password);
-await reload(result.user);
-await loadDashboard(result.user);
-
-}catch(error){
-
-console.error(error);
-
-if(error.code === "auth/invalid-credential" ||
-error.code === "auth/user-not-found" ||
-error.code === "auth/wrong-password"){
-message("Email au password si sahihi.");
-}else if(error.code === "auth/too-many-requests"){
-message("Umejaribu mara nyingi. Subiri kidogo.");
-}else{
-message("Imeshindikana kuingia: "+error.message);
-}
-
-}finally{
-setLoading("loginButton",false);
-}
-
+  const email=document.getElementById("loginEmail").value.trim();
+  const password=document.getElementById("loginPassword").value;
+  if(!email || !password){message("Weka email na password.");return;}
+  setLoading("loginButton",true);
+  try{
+    message("Tunaingia kwenye akaunti...");
+    const result=await signInWithEmailAndPassword(auth,email,password);
+    await reload(result.user);
+    await loadDashboard(result.user);
+  }catch(error){
+    console.error(error);
+    if(["auth/invalid-credential","auth/user-not-found","auth/wrong-password"].includes(error.code)) message("Email au password si sahihi.");
+    else if(error.code==="auth/too-many-requests") message("Umejaribu mara nyingi. Subiri kidogo.");
+    else message("Imeshindikana kuingia: "+error.message);
+  }finally{setLoading("loginButton",false);}
 };
-
-// FORGOT PASSWORD
 
 window.forgotPassword = async function(){
-
-const email = document.getElementById("loginEmail").value.trim();
-
-if(!email){
-message("Andika email yako kwanza.");
-return;
-}
-
-try{
-message("Tunatuma link...");
-await sendPasswordResetEmail(auth,email);
-message("Link imetumwa. Angalia Inbox au Spam.");
-}catch(error){
-console.error(error);
-message("Imeshindikana kutuma link: "+error.message);
-}
-
+  const email=document.getElementById("loginEmail").value.trim();
+  if(!email){message("Andika email yako kwanza.");return;}
+  try{message("Tunatuma link...");await sendPasswordResetEmail(auth,email);message("Link imetumwa. Angalia Inbox au Spam.");}
+  catch(error){console.error(error);message("Imeshindikana kutuma link: "+error.message);}
 };
 
-// EMAIL VERIFICATION
-
 window.resendVerification = async function(){
-
-try{
-if(!auth.currentUser)return;
-
-await reload(auth.currentUser);
-
-if(auth.currentUser.emailVerified){
-message("Email yako tayari imethibitishwa.");
-return;
-}
-
-await sendEmailVerification(auth.currentUser);
-message("Tumetuma tena uthibitisho. Angalia email yako.");
-
-}catch(error){
-console.error(error);
-message("Imeshindikana: "+error.message);
-}
-
+  try{
+    if(!auth.currentUser)return;
+    await reload(auth.currentUser);
+    if(auth.currentUser.emailVerified){message("Email yako tayari imethibitishwa.");return;}
+    await sendEmailVerification(auth.currentUser);
+    message("Tumetuma tena uthibitisho. Angalia email yako.");
+  }catch(error){console.error(error);message("Imeshindikana: "+error.message);}
 };
 
 window.checkVerification = async function(){
-
-try{
-await reload(auth.currentUser);
-
-if(auth.currentUser.emailVerified){
-await updateDoc(doc(db,"users",auth.currentUser.uid),{
-emailVerified:true
-});
-message("Hongera! Email yako imethibitishwa.");
-await loadDashboard(auth.currentUser);
-}else{
-message("Bado hatujaona uthibitisho. Fungua link kwenye email kwanza.");
-}
-
-}catch(error){
-message("Hitilafu: "+error.message);
-}
-
+  try{
+    await reload(auth.currentUser);
+    await getIdToken(auth.currentUser,true);
+    if(auth.currentUser.emailVerified){
+      await updateDoc(doc(db,"users",auth.currentUser.uid),{emailVerified:true});
+      message("Hongera! Email yako imethibitishwa.");
+      await loadDashboard(auth.currentUser);
+    }else message("Bado hatujaona uthibitisho. Fungua link kwenye email kwanza.");
+  }catch(error){message("Hitilafu: "+error.message);}
 };
-
-// LOAD DASHBOARD
 
 async function loadDashboard(user){
+  try{
+    const ref=doc(db,"users",user.uid);
+    const snapshot=await getDoc(ref);
+    if(!snapshot.exists()){
+      document.getElementById("dashboard").classList.add("hidden");
+      document.getElementById("auth").classList.remove("hidden");
+      message("Profile haijapatikana. Wasiliana na Admin.");
+      return;
+    }
+    const data=snapshot.data();
+    document.getElementById("auth").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    document.getElementById("hello").textContent="Karibu "+(data.name||"Member");
+    document.getElementById("userEmail").textContent=user.email||"";
+    document.getElementById("profileName").textContent="Jina: "+(data.name||"");
+    document.getElementById("profileUsername").textContent="Username: @"+(data.username||"");
+    document.getElementById("profileEmail").textContent="Email: "+(data.email||"");
+    document.getElementById("profilePhone").textContent="Simu: "+(data.phone||"");
+    document.getElementById("profileCountry").textContent="Nchi: "+(data.country||"");
+    document.getElementById("profileStatus").textContent="Hali: "+(data.status||"");
+    document.getElementById("profileVerification").textContent=user.emailVerified?"Email: Imethibitishwa":"Email: Haijathibitishwa";
+    document.getElementById("verificationNotice").classList.toggle("hidden",user.emailVerified);
+    const isAdmin=user.uid===ADMIN_UID;
+    document.getElementById("adminButton").classList.toggle("hidden",!isAdmin);
+    document.getElementById("accountRole").textContent=isAdmin?"ZAK CHAT SUPER ADMIN":"ZAK CHAT MEMBER";
 
-try{
-
-const ref = doc(db,"users",user.uid);
-const snapshot = await getDoc(ref);
-
-if(!snapshot.exists()){
-document.getElementById("dashboard").classList.add("hidden");
-document.getElementById("auth").classList.remove("hidden");
-message("Profile haijapatikana. Wasiliana na Admin.");
-return;
+    await updateDoc(ref,{emailVerified:user.emailVerified,isOnline:true,lastSeen:serverTimestamp()});
+    await savePublicProfile(user,data);
+  }catch(error){
+    console.error(error);
+    message("Imeshindikana kupata profile: "+error.message);
+  }
 }
-
-const data = snapshot.data();
-
-document.getElementById("auth").classList.add("hidden");
-document.getElementById("dashboard").classList.remove("hidden");
-
-document.getElementById("hello").textContent =
-"Karibu "+(data.name || "Member");
-
-document.getElementById("userEmail").textContent =
-user.email || "";
-
-document.getElementById("profileName").textContent =
-"Jina: "+(data.name || "");
-
-document.getElementById("profileEmail").textContent =
-"Email: "+(data.email || "");
-
-document.getElementById("profilePhone").textContent =
-"Simu: "+(data.phone || "");
-
-document.getElementById("profileCountry").textContent =
-"Nchi: "+(data.country || "");
-
-document.getElementById("profileStatus").textContent =
-"Hali: "+(data.status || "");
-
-document.getElementById("profileVerification").textContent =
-user.emailVerified ? "Email: Imethibitishwa" : "Email: Haijathibitishwa";
-
-document.getElementById("verificationNotice").classList.toggle(
-"hidden",user.emailVerified
-);
-
-const isAdmin = user.uid === ADMIN_UID;
-
-document.getElementById("adminButton").classList.toggle(
-"hidden",!isAdmin
-);
-
-document.getElementById("accountRole").textContent =
-isAdmin ? "ZAK CHAT ADMIN" : "ZAK CHAT MEMBER";
-
-// UPDATE PROFILE STATUS
-
-await setDoc(ref,{
-emailVerified:user.emailVerified,
-isOnline:true,
-lastSeen:serverTimestamp()
-},{merge:true});
-
-}catch(error){
-console.error(error);
-message("Imeshindikana kupata profile: "+error.message);
-}
-
-}
-
-// AUTH STATE
 
 onAuthStateChanged(auth,async(user)=>{
-
-if(registrationInProgress)return;
-
-if(user){
-await loadDashboard(user);
-}else{
-if(stopChatListener){
-stopChatListener();
-stopChatListener=null;
-}
-document.getElementById("dashboard").classList.add("hidden");
-document.getElementById("auth").classList.remove("hidden");
-}
-
+  if(registrationInProgress)return;
+  if(user) await loadDashboard(user);
+  else{
+    if(stopChatListener){stopChatListener();stopChatListener=null;}
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("auth").classList.remove("hidden");
+  }
 });
 
-// LOGOUT
-
-window.logout = async function(){
-
-try{
-
-const user = auth.currentUser;
-
-if(user){
-await updateDoc(doc(db,"users",user.uid),{
-isOnline:false,
-lastSeen:serverTimestamp()
-});
-}
-
-if(stopChatListener){
-stopChatListener();
-stopChatListener=null;
-}
-
-await signOut(auth);
-message("Umetoka kwenye akaunti.");
-showLogin();
-
-}catch(error){
-console.error(error);
-message("Imeshindikana kutoka: "+error.message);
-}
-
+window.logout=async function(){
+  try{
+    const user=auth.currentUser;
+    if(user){
+      await updateDoc(doc(db,"users",user.uid),{isOnline:false,lastSeen:serverTimestamp()});
+      await setDoc(doc(db,"publicProfiles",user.uid),{isOnline:false,lastSeen:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
+    }
+    if(stopChatListener){stopChatListener();stopChatListener=null;}
+    await signOut(auth);
+    message("Umetoka kwenye akaunti.");
+    showLogin();
+  }catch(error){console.error(error);message("Imeshindikana kutoka: "+error.message);}
 };
 
-// PAGE NAVIGATION
-
-window.showPage = function(page){
-
-if(!auth.currentUser){
-message("Ingia kwanza.");
-return;
-}
-
-if(page === "admin" && auth.currentUser.uid !== ADMIN_UID){
-message("Huna ruhusa ya Admin.");
-return;
-}
-
-document.querySelectorAll(".page").forEach(element=>{
-element.classList.add("hidden");
-});
-
-const selected = document.getElementById(page);
-
-if(selected){
-selected.classList.remove("hidden");
-}
-
-if(page === "chat"){
-listenToChats();
-}
-
+window.showPage=function(page){
+  if(!auth.currentUser){message("Ingia kwanza.");return;}
+  if(page==="admin" && auth.currentUser.uid!==ADMIN_UID){message("Huna ruhusa ya Admin.");return;}
+  document.querySelectorAll(".page").forEach(el=>el.classList.add("hidden"));
+  const selected=document.getElementById(page);
+  if(selected)selected.classList.remove("hidden");
+  if(page==="chat")listenToChats();
+  if(page==="members")loadMembers();
 };
 
-// SEND FIREBASE CHAT
-
-window.sendMessage = async function(){
-
-const user = auth.currentUser;
-const recipientUid = document.getElementById("recipientUid").value.trim();
-const input = document.getElementById("chatMessage");
-const text = input.value.trim();
-
-if(!user){
-message("Ingia kwanza.");
-return;
-}
-
-if(!recipientUid || !text){
-message("Weka UID ya mpokeaji na ujumbe.");
-return;
-}
-
-if(recipientUid === user.uid){
-message("Huwezi kujitumia ujumbe mwenyewe.");
-return;
-}
-
-setLoading("sendButton",true);
-
-try{
-
-await addDoc(collection(db,"messages"),{
-senderUid:user.uid,
-recipientUid:recipientUid,
-participants:[user.uid,recipientUid],
-text:text,
-createdAt:serverTimestamp()
-});
-
-input.value="";
-message("Ujumbe umetumwa.");
-
-}catch(error){
-console.error(error);
-message("Imeshindikana kutuma ujumbe: "+error.message);
-}finally{
-setLoading("sendButton",false);
-}
-
+window.loadMembers=async function(){
+  const list=document.getElementById("membersList");
+  const status=document.getElementById("membersMessage");
+  const button=document.getElementById("refreshMembersButton");
+  list.innerHTML="";
+  status.textContent="Tunapakia wanachama...";
+  button.disabled=true;
+  try{
+    const snapshot=await getDocs(collection(db,"publicProfiles"));
+    cachedMembers=[];
+    snapshot.forEach(item=>{
+      const data=item.data();
+      if(data.uid && data.uid!==auth.currentUser.uid)cachedMembers.push(data);
+    });
+    cachedMembers.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+    renderMembers(cachedMembers);
+    status.textContent=cachedMembers.length+" wanachama wamepatikana.";
+    document.getElementById("memberCount").textContent=cachedMembers.length;
+  }catch(error){
+    console.error(error);
+    status.textContent="Imeshindikana kupakia wanachama: "+error.message;
+  }finally{button.disabled=false;}
 };
 
-// LISTEN TO FIREBASE CHATS
+function renderMembers(members){
+  const list=document.getElementById("membersList");
+  list.innerHTML="";
+  if(!members.length){list.textContent="Bado hakuna public profiles za wanachama wengine.";return;}
+  members.forEach(member=>{
+    const row=document.createElement("div");row.className="member";
+    const avatar=document.createElement("div");avatar.className="avatar";
+    if(member.photoUrl){
+      const img=document.createElement("img");img.src=member.photoUrl;img.alt="Picha ya profile";avatar.appendChild(img);
+    }else avatar.textContent=(member.name||"M").trim().charAt(0).toUpperCase();
+    const info=document.createElement("div");info.className="member-info";
+    const name=document.createElement("strong");name.textContent=member.name||"Member";
+    const username=document.createElement("p");username.className="small";username.textContent="@"+(member.username||"member");
+    const details=document.createElement("p");details.className="small";details.textContent=[member.country,member.language].filter(Boolean).join(" • ");
+    const presence=document.createElement("p");presence.className=member.isOnline?"online":"offline";presence.textContent=member.isOnline?"● Online":"○ Offline";
+    info.append(name,username,details,presence);
+    const chatButton=document.createElement("button");chatButton.textContent="Chat";
+    chatButton.addEventListener("click",()=>{
+      document.getElementById("recipientUid").value=member.uid;
+      window.showPage("chat");
+    });
+    row.append(avatar,info,chatButton);list.appendChild(row);
+  });
+}
+
+window.filterMembers=function(){
+  const term=document.getElementById("memberSearch").value.trim().toLowerCase();
+  const filtered=cachedMembers.filter(m=>[m.name,m.username,m.country,m.language].join(" ").toLowerCase().includes(term));
+  renderMembers(filtered);
+};
+
+window.sendMessage=async function(){
+  const user=auth.currentUser;
+  const recipientUid=document.getElementById("recipientUid").value.trim();
+  const input=document.getElementById("chatMessage");
+  const text=input.value.trim();
+  if(!user){message("Ingia kwanza.");return;}
+  if(!recipientUid||!text){message("Weka UID ya mpokeaji na ujumbe.");return;}
+  if(recipientUid===user.uid){message("Huwezi kujitumia ujumbe mwenyewe.");return;}
+  if(text.length>4000){message("Ujumbe ni mrefu sana. Punguza hadi herufi 4000.");return;}
+  setLoading("sendButton",true);
+  try{
+    await addDoc(collection(db,"messages"),{
+      senderUid:user.uid,recipientUid,participants:[user.uid,recipientUid],
+      text,createdAt:serverTimestamp()
+    });
+    input.value="";message("Ujumbe umetumwa.");
+  }catch(error){console.error(error);message("Imeshindikana kutuma ujumbe: "+error.message);}
+  finally{setLoading("sendButton",false);}
+};
 
 function listenToChats(){
-
-const user = auth.currentUser;
-if(!user)return;
-
-if(stopChatListener){
-stopChatListener();
-stopChatListener=null;
+  const user=auth.currentUser;if(!user)return;
+  if(stopChatListener){stopChatListener();stopChatListener=null;}
+  const chatQuery=query(collection(db,"messages"),where("participants","array-contains",user.uid));
+  stopChatListener=onSnapshot(chatQuery,(snapshot)=>{
+    const container=document.getElementById("chatMessages");container.innerHTML="";
+    const messages=[];snapshot.forEach(item=>messages.push(item.data()));
+    messages.sort((a,b)=>(a.createdAt?.toMillis?.()||0)-(b.createdAt?.toMillis?.()||0));
+    document.getElementById("chatCount").textContent=messages.length;
+    messages.slice(-100).forEach(data=>{
+      const p=document.createElement("p");p.className="chat-item";
+      if(data.senderUid===user.uid)p.classList.add("mine");
+      p.textContent=(data.senderUid===user.uid?"Wewe: ":"Mwanachama: ")+(data.text||"");
+      container.appendChild(p);
+    });
+  },error=>{console.error(error);message("Tatizo la kusoma ujumbe: "+error.message);});
 }
 
-const chatQuery = query(
-collection(db,"messages"),
-where("participants","array-contains",user.uid)
-);
-
-stopChatListener = onSnapshot(chatQuery,(snapshot)=>{
-
-const container = document.getElementById("chatMessages");
-container.innerHTML="";
-
-const messages = [];
-
-snapshot.forEach((item)=>{
-messages.push(item.data());
-});
-
-messages.sort((a,b)=>{
-const ta = a.createdAt?.toMillis?.() || 0;
-const tb = b.createdAt?.toMillis?.() || 0;
-return ta-tb;
-});
-
-document.getElementById("chatCount").textContent =
-messages.length;
-
-messages.slice(-100).forEach((data)=>{
-
-const p = document.createElement("p");
-
-p.className = "chat-item";
-
-if(data.senderUid === user.uid){
-p.classList.add("mine");
-}
-
-p.textContent =
-(data.senderUid === user.uid ? "Wewe: " : "Mwanachama: ")+
-(data.text || "");
-
-container.appendChild(p);
-
-});
-
-},(error)=>{
-console.error(error);
-message("Tatizo la kusoma ujumbe: "+error.message);
-});
-
-}
-
-// SPIN DEMO
-
-window.spinDemo = function(){
-document.getElementById("spinMessage").textContent =
-"ZAK SPIN bado inatengenezwa. Hakuna zawadi iliyotolewa.";
+window.spinDemo=function(){
+  document.getElementById("spinMessage").textContent="ZAK SPIN bado inatengenezwa. Hakuna zawadi iliyotolewa.";
 };
-
 </script>
 </body>
 </html>
