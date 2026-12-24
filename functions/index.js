@@ -1,9 +1,11 @@
+
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { initializeApp } = require("firebase-admin/app");
 const {
   getFirestore,
   FieldValue,
-  Timestamp
+  Timestamp,
+  FieldPath
 } = require("firebase-admin/firestore");
 
 initializeApp();
@@ -12,17 +14,37 @@ const db = getFirestore();
 
 const ADMIN_UID = "QSk0iY3CiTYnn7LVKCv023dOJ4A2";
 
+const PAGE_SIZE = 400;
+const MAX_PAGES = 5;
+
 function safeString(value, fallback = "", max = 200) {
   if (typeof value !== "string") return fallback;
   return value.trim().slice(0, max);
 }
 
+function cleanLanguages(data) {
+  const source = Array.isArray(data.languages)
+    ? data.languages
+    : [data.languages || data.language];
+
+  return [...new Set(
+    source
+      .filter(item => typeof item === "string")
+      .map(item => item.trim().slice(0, 40))
+      .filter(Boolean)
+  )].slice(0, 20);
+}
+
 exports.migratePublicProfiles = onCall(
   {
     region: "africa-south1",
-    maxInstances: 2
+    maxInstances: 2,
+    timeoutSeconds: 300,
+    memory: "512MiB"
   },
   async (request) => {
+
+    // 1. Super Admin security
     if (!request.auth || request.auth.uid !== ADMIN_UID) {
       throw new HttpsError(
         "permission-denied",
@@ -30,79 +52,114 @@ exports.migratePublicProfiles = onCall(
       );
     }
 
+    // 2. Validate continuation cursor
+    const cursor = request.data?.cursor ?? null;
+
+    if (
+      cursor !== null &&
+      (typeof cursor !== "string" ||
+       cursor.length === 0 ||
+       cursor.length > 128)
+    ) {
+      throw new HttpsError(
+        "invalid-argument",
+        "Invalid migration cursor."
+      );
+    }
+
     try {
-      const snapshot = await db.collection("users").get();
+      let migrated = 0;
+      let lastCursor = cursor;
+      let completed = false;
 
-      let count = 0;
-      let batch = db.batch();
-      let batchCount = 0;
+      for (let page = 0; page < MAX_PAGES; page++) {
 
-      for (const userDoc of snapshot.docs) {
-        const data = userDoc.data();
+        let query = db.collection("users")
+          .orderBy(FieldPath.documentId())
+          .limit(PAGE_SIZE);
 
-        const languages = Array.isArray(data.languages)
-          ? data.languages
-              .filter(item => typeof item === "string")
-              .map(item => item.trim().slice(0, 40))
-              .filter(Boolean)
-              .slice(0, 20)
-          : [
-              safeString(
-                data.languages || data.language,
-                "Kiswahili",
-                40
-              )
-            ];
+        if (lastCursor) {
+          const cursorDoc = await db
+            .collection("users")
+            .doc(lastCursor)
+            .get();
 
-        const publicProfile = {
-          uid: userDoc.id,
-          name: safeString(data.name, "Member", 80),
-          username: safeString(data.username, "", 24),
-          photoUrl: safeString(data.photoUrl, "", 500),
-          country: safeString(data.country, "", 60),
-          languages,
-          isOnline: data.isOnline === true,
-          updatedAt: FieldValue.serverTimestamp()
-        };
-
-        if (
-          data.lastSeen instanceof Timestamp
-        ) {
-          publicProfile.lastSeen = data.lastSeen;
+          if (cursorDoc.exists) {
+            query = query.startAfter(cursorDoc);
+          } else {
+            query = query.where(
+              FieldPath.documentId(),
+              ">",
+              lastCursor
+            );
+          }
         }
 
-        batch.set(
-          db.collection("publicProfiles").doc(userDoc.id),
-          publicProfile,
-          { merge: true }
-        );
+        const snapshot = await query.get();
 
-        count++;
-        batchCount++;
-
-        if (batchCount >= 450) {
-          await batch.commit();
-          batch = db.batch();
-          batchCount = 0;
+        if (snapshot.empty) {
+          completed = true;
+          break;
         }
-      }
 
-      if (batchCount > 0) {
+        const batch = db.batch();
+
+        for (const userDoc of snapshot.docs) {
+          const data = userDoc.data();
+
+          const publicProfile = {
+            uid: userDoc.id,
+            name: safeString(data.name, "Member", 80),
+            username: safeString(data.username, "", 24),
+            photoUrl: safeString(data.photoUrl, "", 500),
+            country: safeString(data.country, "", 60),
+            languages: cleanLanguages(data),
+            isOnline: data.isOnline === true,
+            updatedAt: FieldValue.serverTimestamp()
+          };
+
+          if (data.lastSeen instanceof Timestamp) {
+            publicProfile.lastSeen = data.lastSeen;
+          }
+
+          batch.set(
+            db.collection("publicProfiles").doc(userDoc.id),
+            publicProfile,
+            { merge: true }
+          );
+        }
+
         await batch.commit();
+
+        migrated += snapshot.size;
+        lastCursor = snapshot.docs[snapshot.docs.length - 1].id;
+
+        if (snapshot.size < PAGE_SIZE) {
+          completed = true;
+          break;
+        }
       }
 
       return {
         success: true,
-        migratedProfiles: count,
-        message: "Public profiles migration completed."
+        migratedProfiles: migrated,
+        nextCursor: completed ? null : lastCursor,
+        hasMore: !completed,
+        message: completed
+          ? "Public profiles migration completed."
+          : "Migration batch completed. Continue with next cursor."
       };
 
     } catch (error) {
-      console.error("Migration failed:", error);
+      console.error("Public profiles migration failed:", error);
+
+      if (error instanceof HttpsError) {
+        throw error;
+      }
 
       throw new HttpsError(
         "internal",
-        "Public profiles migration failed."
+        "Public profiles migration failed. Please retry safely."
       );
     }
   }
