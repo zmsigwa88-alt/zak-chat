@@ -313,6 +313,8 @@ async function loadDashboard(user){
   const myPhoto=document.getElementById("myPhoto");if(data.photoUrl){myPhoto.src=data.photoUrl;myPhoto.classList.remove("hidden")}else myPhoto.classList.add("hidden");
   await updateDoc(ref,{emailVerified:user.emailVerified,isOnline:true,lastSeen:serverTimestamp()});
   await savePublicProfile(user,data);
+  // Load real registered public profiles immediately after sign-in.
+  await loadMembers();
  }catch(error){console.error(error);message("Imeshindikana kupata profile: "+error.message)}
 }
 onAuthStateChanged(auth,async user=>{if(registrationInProgress)return;if(user)await loadDashboard(user);else{if(stopChatListener){stopChatListener();stopChatListener=null}document.getElementById("dashboard").classList.add("hidden");document.getElementById("auth").classList.remove("hidden")}});
