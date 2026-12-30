@@ -85,7 +85,7 @@ hr{border:0;border-top:1px solid #edf0f5;margin:12px 0}
     </div>
     <nav>
       <button onclick="showPage('home')">Home</button><button onclick="showPage('members')">People</button>
-      <button onclick="showPage('chat')">Chats</button><button onclick="showPage('learn')">Learn</button>
+      <button onclick="showPage('chat')">Chats</button><button onclick="showPage('videos')">ZAK VIDEO</button><button onclick="showPage('learn')">Learn</button>
       <button onclick="showPage('lessons')">Lessons</button><button onclick="showPage('meetings')">Meetings</button>
       <button onclick="showPage('wallet')">Wallet</button>
       <button onclick="showPage('profile')">Profile</button><button id="adminButton" class="hidden" onclick="showPage('admin')">Admin</button>
@@ -133,6 +133,18 @@ hr{border:0;border-top:1px solid #edf0f5;margin:12px 0}
       <h3>Ujumbe wako</h3><div id="chatMessages"></div>
     </div></div>
 
+    <div id="videos" class="page hidden"><div class="card">
+      <h2>ZAK VIDEO — Burudani bure</h2>
+      <p>Video za YouTube zinatazamwa bure. Hakuna ada ya kutazama video hizi kupitia ZAK CHAT.</p>
+      <p class="small">Bandika kiungo cha video ya YouTube hapa chini. Video itaonyeshwa ikiwa mwenye video ameruhusu embedding.</p>
+      <input id="youtubeVideoUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
+      <button onclick="playFreeYouTubeVideo()">Tazama video bure</button>
+      <p id="videoMessage" class="small" aria-live="polite"></p>
+      <div id="youtubePlayer" class="hidden" style="position:relative;width:100%;aspect-ratio:16/9;margin-top:12px">
+        <iframe id="youtubeFrame" title="ZAK VIDEO YouTube player" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+      <p class="notice">ZAK CHAT hailipi watazamaji kwa kutazama video za YouTube, wala haidai ada ya kuzitazama. Video zenye embedding iliyozimwa zitafunguliwa kwenye YouTube.</p>
+    </div></div>
     <div id="learn" class="page hidden"><div class="card">
       <h2>Learn Kiswahili</h2><h3>Salamu / Greetings</h3>
       <p>Hello = Habari</p><p>Thank you = Asante</p><p>How are you? = Habari yako?</p>
@@ -319,6 +331,22 @@ async function loadDashboard(user){
 }
 onAuthStateChanged(auth,async user=>{if(registrationInProgress)return;if(user)await loadDashboard(user);else{if(stopChatListener){stopChatListener();stopChatListener=null}document.getElementById("dashboard").classList.add("hidden");document.getElementById("auth").classList.remove("hidden")}});
 window.logout=async()=>{try{const user=auth.currentUser;if(user){await updateDoc(doc(db,"users",user.uid),{isOnline:false,lastSeen:serverTimestamp()});await setDoc(doc(db,"publicProfiles",user.uid),{isOnline:false,lastSeen:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true})}if(stopChatListener){stopChatListener();stopChatListener=null}await signOut(auth);message("Umetoka kwenye akaunti.");showLogin()}catch(error){message("Imeshindikana kutoka: "+error.message)}};
+window.playFreeYouTubeVideo=()=>{
+ const input=document.getElementById("youtubeVideoUrl"),status=document.getElementById("videoMessage");
+ const raw=input.value.trim();let videoId="";
+ try{
+  const url=new URL(raw);
+  if(url.hostname==="youtu.be")videoId=url.pathname.split("/").filter(Boolean)[0]||"";
+  else if(["youtube.com","www.youtube.com","m.youtube.com","youtube-nocookie.com","www.youtube-nocookie.com"].includes(url.hostname)){
+   if(url.pathname==="/watch")videoId=url.searchParams.get("v")||"";
+   else if(url.pathname.startsWith("/embed/")||url.pathname.startsWith("/shorts/"))videoId=url.pathname.split("/")[2]||"";
+  }
+ }catch(error){}
+ if(!/^[A-Za-z0-9_-]{11}$/.test(videoId)){status.textContent="Kiungo si sahihi. Tumia kiungo cha kawaida cha YouTube.";return}
+ document.getElementById("youtubeFrame").src="https://www.youtube-nocookie.com/embed/"+videoId;
+ document.getElementById("youtubePlayer").classList.remove("hidden");
+ status.textContent="Video iko tayari kutazamwa bure.";
+};
 window.showPage=page=>{if(!auth.currentUser){message("Ingia kwanza.");return}if(page==="admin"&&auth.currentUser.uid!==ADMIN_UID){message("Huna ruhusa ya Admin.");return}document.querySelectorAll(".page").forEach(el=>el.classList.add("hidden"));const selected=document.getElementById(page);if(selected)selected.classList.remove("hidden");if(page==="chat")listenToChats();if(page==="members")loadMembers()};
 window.loadMembers=async()=>{
  const list=document.getElementById("membersList"),status=document.getElementById("membersMessage"),button=document.getElementById("refreshMembersButton");
