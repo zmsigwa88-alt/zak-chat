@@ -46,6 +46,24 @@ hr{border:0;border-top:1px solid #edf0f5;margin:12px 0}
     <button onclick="toggleLanguage()" class="secondary">Kiswahili / English</button>
   </div>
 
+  <section id="startMenu" class="card center">
+    <h2>Chagua namna ya kuanza / Choose how to start</h2>
+    <p class="small">Unaweza kutazama wanachama wa kweli kama wageni. Ili kuanza chat, fungua akaunti au ingia.</p>
+    <button onclick="enterGuest()">Ingia kama mgeni / Continue as guest</button>
+    <button onclick="showRegister()">Jisajili bure / Free registration</button>
+    <button class="secondary" onclick="showLogin()">Ingia / Login</button>
+  </section>
+  <section id="guestView" class="hidden">
+    <div class="card">
+      <h2>Wanachama duniani / Members worldwide</h2>
+      <p class="small">Orodha inaonyesha profile za watu waliosajiliwa kweli pekee. Hatuundi majina au picha za watu wa kubuni.</p>
+      <p id="guestMessage" class="small" aria-live="polite">Inapakia...</p>
+      <div id="guestMembers"></div>
+      <button onclick="showRegister()">Jisajili bure ili uanze kuchati</button>
+      <button class="secondary" onclick="showLogin()">Tayari una akaunti? Ingia</button>
+      <button class="secondary" onclick="leaveGuest()">Rudi mwanzo</button>
+    </div>
+  </section>
   <section id="auth">
     <div class="card" id="loginCard">
       <h2>Ingia kwenye akaunti</h2>
@@ -242,6 +260,39 @@ async function savePublicProfile(user,data){
 }
 const translations={sw:{welcome:"Karibu ZAK CHAT",intro:"Ungana na watu duniani na jifunze lugha mpya."},en:{welcome:"Welcome to ZAK CHAT",intro:"Connect with people worldwide and learn new languages."}};
 window.toggleLanguage=()=>{currentLanguage=currentLanguage==="sw"?"en":"sw";document.documentElement.lang=currentLanguage;document.getElementById("welcome").textContent=translations[currentLanguage].welcome;document.getElementById("intro").textContent=translations[currentLanguage].intro};
+window.enterGuest=async()=>{
+ document.getElementById("startMenu").classList.add("hidden");
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("guestView").classList.remove("hidden");
+ const box=document.getElementById("guestMembers"),status=document.getElementById("guestMessage");
+ box.innerHTML="";status.textContent="Tunapakia profile za wanachama...";
+ try{
+  const snapshot=await getDocs(collection(db,"publicProfiles"));
+  const people=[];snapshot.forEach(item=>{const p=item.data();if(p.uid)people.push(p)});
+  people.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  if(!people.length){status.textContent="Bado hakuna profile za wanachama zilizochapishwa.";return}
+  status.textContent=people.length+" profile za kweli zimepatikana.";
+  people.slice(0,50).forEach(person=>{
+   const row=document.createElement("div");row.className="member";
+   const avatar=document.createElement("div");avatar.className="avatar";
+   if(person.photoUrl){const img=document.createElement("img");img.src=person.photoUrl;img.alt="Profile";img.referrerPolicy="no-referrer";avatar.appendChild(img)}
+   else avatar.textContent=(person.name||"M").trim().charAt(0).toUpperCase();
+   const info=document.createElement("div");info.className="member-info";
+   const name=document.createElement("strong");name.textContent=person.name||"Member";
+   const details=document.createElement("p");details.className="small";details.textContent=[person.country,languagesText(person.languages||person.language)].filter(Boolean).join(" • ");
+   info.append(name,details);row.append(avatar,info);box.appendChild(row);
+  });
+ }catch(error){
+  console.error(error);
+  status.textContent=error.code==="permission-denied"
+   ?"Orodha ya wageni haijaruhusiwa na Firestore Rules. Msimamizi anahitaji kuruhusu usomaji salama wa publicProfiles."
+   :"Imeshindikana kupakia profile: "+error.message;
+ }
+};
+window.leaveGuest=()=>{
+ document.getElementById("guestView").classList.add("hidden");
+ document.getElementById("startMenu").classList.remove("hidden");
+};
 window.showRegister=()=>{document.getElementById("register").classList.remove("hidden");document.getElementById("loginCard").classList.add("hidden");message("")};
 window.showLogin=()=>{document.getElementById("register").classList.add("hidden");document.getElementById("loginCard").classList.remove("hidden");message("")};
 
