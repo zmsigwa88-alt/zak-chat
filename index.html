@@ -224,7 +224,7 @@ const firebaseConfig={
 };
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app);
 const ADMIN_UID="QSk0iY3CiTYnn7LVKCv023dOJ4A2";
-let currentLanguage="sw",registrationInProgress=false,stopChatListener=null,cachedMembers=[],viewedMember=null;
+let currentLanguage="sw",registrationInProgress=false,stopChatListener=null,cachedMembers=[],viewedMember=null,presenceTimer=null;
 
 function message(text){document.getElementById("message").textContent=text}
 function setLoading(id,value){document.getElementById(id).disabled=value}
@@ -233,12 +233,33 @@ function cleanUsername(value,fallback){
  return cleaned||("member_"+fallback.slice(0,6).toLowerCase());
 }
 function languagesText(value){return Array.isArray(value)?value.join(", "):(value||"Kiswahili").toString()}
+function memberIsOnline(member){
+ const seen=member.lastSeen;
+ if(!seen||typeof seen.toMillis!=="function")return false;
+ const age=Date.now()-seen.toMillis();
+ return age>=-30000&&age<120000;
+}
 async function savePublicProfile(user,data){
  const publicData={uid:user.uid,name:(data.name||"Member").toString().slice(0,80),
  username:cleanUsername(data.username||data.name,user.uid),photoUrl:(data.photoUrl||"").toString().slice(0,500),
  country:(data.country||"").toString().slice(0,60),languages:languagesText(data.languages||data.language),
  isOnline:true,lastSeen:serverTimestamp(),updatedAt:serverTimestamp()};
  await setDoc(doc(db,"publicProfiles",user.uid),publicData,{merge:true});return publicData;
+}
+function stopPresenceHeartbeat(){
+ if(presenceTimer!==null){clearInterval(presenceTimer);presenceTimer=null}
+}
+function startPresenceHeartbeat(user){
+ stopPresenceHeartbeat();
+ const heartbeat=async()=>{
+  if(!auth.currentUser||auth.currentUser.uid!==user.uid)return;
+  try{
+   await updateDoc(doc(db,"users",user.uid),{isOnline:true,lastSeen:serverTimestamp()});
+   await setDoc(doc(db,"publicProfiles",user.uid),{isOnline:true,lastSeen:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
+  }catch(error){console.warn("Presence heartbeat failed:",error)}
+ };
+ presenceTimer=setInterval(heartbeat,60000);
+ heartbeat();
 }
 const translations={sw:{welcome:"Karibu ZAK CHAT",intro:"Ungana na watu duniani na jifunze lugha mpya."},en:{welcome:"Welcome to ZAK CHAT",intro:"Connect with people worldwide and learn new languages."}};
 window.toggleLanguage=()=>{currentLanguage=currentLanguage==="sw"?"en":"sw";document.documentElement.lang=currentLanguage;document.getElementById("welcome").textContent=translations[currentLanguage].welcome;document.getElementById("intro").textContent=translations[currentLanguage].intro};
@@ -297,6 +318,7 @@ window.checkVerification=async()=>{try{if(!auth.currentUser)return;await reload(
 
 async function loadDashboard(user){
  try{
+  startPresenceHeartbeat(user);
   const ref=doc(db,"users",user.uid);let snapshot=await getDoc(ref);
   if(!snapshot.exists()){
    // Existing authenticated accounts are not silently granted teaching or admin privileges.
@@ -329,8 +351,8 @@ async function loadDashboard(user){
   await loadMembers();
  }catch(error){console.error(error);message("Imeshindikana kupata profile: "+error.message)}
 }
-onAuthStateChanged(auth,async user=>{if(registrationInProgress)return;if(user)await loadDashboard(user);else{if(stopChatListener){stopChatListener();stopChatListener=null}document.getElementById("dashboard").classList.add("hidden");document.getElementById("auth").classList.remove("hidden")}});
-window.logout=async()=>{try{const user=auth.currentUser;if(user){await updateDoc(doc(db,"users",user.uid),{isOnline:false,lastSeen:serverTimestamp()});await setDoc(doc(db,"publicProfiles",user.uid),{isOnline:false,lastSeen:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true})}if(stopChatListener){stopChatListener();stopChatListener=null}await signOut(auth);message("Umetoka kwenye akaunti.");showLogin()}catch(error){message("Imeshindikana kutoka: "+error.message)}};
+onAuthStateChanged(auth,async user=>{if(registrationInProgress)return;if(user)await loadDashboard(user);else{stopPresenceHeartbeat();if(stopChatListener){stopChatListener();stopChatListener=null}document.getElementById("dashboard").classList.add("hidden");document.getElementById("auth").classList.remove("hidden")}});
+window.logout=async()=>{try{stopPresenceHeartbeat();const user=auth.currentUser;if(user){await updateDoc(doc(db,"users",user.uid),{isOnline:false,lastSeen:serverTimestamp()});await setDoc(doc(db,"publicProfiles",user.uid),{isOnline:false,lastSeen:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true})}if(stopChatListener){stopChatListener();stopChatListener=null}await signOut(auth);message("Umetoka kwenye akaunti.");showLogin()}catch(error){message("Imeshindikana kutoka: "+error.message)}};
 window.playFreeYouTubeVideo=()=>{
  const input=document.getElementById("youtubeVideoUrl"),status=document.getElementById("videoMessage");
  const raw=input.value.trim();let videoId="";
@@ -364,7 +386,7 @@ function renderFeaturedMembers(members){
   if(member.photoUrl){const img=document.createElement("img");img.src=member.photoUrl;img.alt="Picha ya profile";img.referrerPolicy="no-referrer";avatar.appendChild(img)}else avatar.textContent=(member.name||"M").trim().charAt(0).toUpperCase();
   const info=document.createElement("div");info.className="member-info";const name=document.createElement("strong");name.textContent=member.name||"Member";
   const country=document.createElement("p");country.className="small";country.textContent="Nchi: "+(member.country||"Haijawekwa");
-  const presence=document.createElement("p");presence.className=member.isOnline?"online":"offline";presence.textContent=member.isOnline?"● Online":"○ Offline";
+  const presence=document.createElement("p");const online=memberIsOnline(member);presence.className=online?"online":"offline";presence.textContent=online?"● Online":"○ Offline";
   info.append(name,country,presence);const chat=document.createElement("button");chat.textContent="Chat";chat.addEventListener("click",()=>{viewedMember=member;document.getElementById("recipientUid").value=member.uid;window.showPage("chat")});
   row.append(avatar,info,chat);list.appendChild(row);
  });
@@ -375,7 +397,7 @@ function renderMembers(members){const list=document.getElementById("membersList"
  const info=document.createElement("div");info.className="member-info";const name=document.createElement("strong");name.textContent=member.name||"Member";
  const username=document.createElement("p");username.className="small";username.textContent="@"+(member.username||"member");
  const details=document.createElement("p");details.className="small";details.textContent=[member.country,languagesText(member.languages||member.language)].filter(Boolean).join(" • ");
- const presence=document.createElement("p");presence.className=member.isOnline?"online":"offline";presence.textContent=member.isOnline?"● Online":"○ Offline";
+ const presence=document.createElement("p");const online=memberIsOnline(member);presence.className=online?"online":"offline";presence.textContent=online?"● Online":"○ Offline";
  info.append(name,username,details,presence);const view=document.createElement("button");view.textContent="View";view.addEventListener("click",()=>openMemberProfile(member));row.append(avatar,info,view);list.appendChild(row);
 })}
 window.filterMembers=()=>{const term=document.getElementById("memberSearch").value.trim().toLowerCase();renderMembers(cachedMembers.filter(m=>[m.name,m.username,m.country,m.languages,m.language].join(" ").toLowerCase().includes(term)))};
@@ -383,7 +405,7 @@ function openMemberProfile(member){viewedMember=member;document.querySelectorAll
  const photo=document.getElementById("viewPhoto"),avatar=document.getElementById("viewAvatar");if(member.photoUrl){photo.src=member.photoUrl;photo.classList.remove("hidden");avatar.classList.add("hidden")}else{photo.classList.add("hidden");avatar.classList.remove("hidden");avatar.textContent=(member.name||"M").charAt(0).toUpperCase()}
  document.getElementById("viewName").textContent=member.name||"Member";document.getElementById("viewUsername").textContent="@"+(member.username||"member");
  document.getElementById("viewCountry").textContent="Nchi: "+(member.country||"Haijawekwa");document.getElementById("viewLanguages").textContent="Lugha: "+languagesText(member.languages||member.language);
- const presence=document.getElementById("viewPresence");presence.textContent=member.isOnline?"● Online":"○ Offline";presence.className=member.isOnline?"online":"offline";
+ const presence=document.getElementById("viewPresence");const online=memberIsOnline(member);presence.textContent=online?"● Online":"○ Offline";presence.className=online?"online":"offline";
 }
 window.chatWithViewedMember=()=>{if(!viewedMember)return;document.getElementById("recipientUid").value=viewedMember.uid;window.showPage("chat")};
 window.sendMessage=async()=>{const user=auth.currentUser,recipientUid=document.getElementById("recipientUid").value.trim(),input=document.getElementById("chatMessage"),textValue=input.value.trim();
