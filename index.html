@@ -93,6 +93,12 @@ hr{border:0;border-top:1px solid #edf0f5;margin:12px 0}
 
     <div id="home" class="page">
       <div class="card"><h2>Dashboard</h2><p>Karibu kwenye familia ya ZAK CHAT.</p><button onclick="showPage('members')">Tafuta wanachama</button></div>
+      <div class="card">
+        <h2>Wanachama duniani / Members worldwide</h2>
+        <p class="small">Hapa wanaonekana wanachama waliosajiliwa kweli. Unaweza kuona nchi yao na kuchagua mtu wa kuanza naye chat. Hakuna watu wa kubuni wanaoonyeshwa.</p>
+        <div id="featuredMembers"><p class="small">Tunapakia wanachama...</p></div>
+        <button class="secondary" onclick="showPage('members')">Ona wanachama wote</button>
+      </div>
       <div class="stat">
         <div class="card"><h3>Wallet</h3><p class="small">Haijawezeshwa</p></div>
         <div class="card"><h3>Chats</h3><p id="chatCount">0</p></div>
@@ -114,7 +120,7 @@ hr{border:0;border-top:1px solid #edf0f5;margin:12px 0}
       <div id="viewAvatar" class="avatar" style="margin:10px auto"></div>
       <h3 id="viewName"></h3><p id="viewUsername" class="small"></p>
       <p id="viewCountry"></p><p id="viewLanguages"></p><p id="viewPresence"></p>
-      <button id="viewChatButton" onclick="chatWithViewedMember()">Tuma ujumbe</button>
+      <button id="viewChatButton" onclick="chatWithViewedMember()">Tuma ujumbe / Chat</button>
       <button class="secondary" onclick="showPage('members')">Rudi kwa wanachama</button>
     </div></div>
 
@@ -316,10 +322,23 @@ window.loadMembers=async()=>{
  const list=document.getElementById("membersList"),status=document.getElementById("membersMessage"),button=document.getElementById("refreshMembersButton");
  list.innerHTML="";status.textContent="Tunapakia wanachama...";button.disabled=true;
  try{const snapshot=await getDocs(collection(db,"publicProfiles"));cachedMembers=[];snapshot.forEach(item=>{const data=item.data();if(data.uid&&data.uid!==auth.currentUser.uid)cachedMembers.push(data)});
-  cachedMembers.sort((a,b)=>(a.name||"").localeCompare(b.name||""));renderMembers(cachedMembers);document.getElementById("memberCount").textContent=cachedMembers.length;
+  cachedMembers.sort((a,b)=>(a.name||"").localeCompare(b.name||""));renderMembers(cachedMembers);renderFeaturedMembers(cachedMembers);document.getElementById("memberCount").textContent=cachedMembers.length;
   status.textContent=cachedMembers.length?cachedMembers.length+" public profiles wamepatikana.":"Hakuna public profiles za wanachama wengine bado. Akaunti za zamani zinahitaji kuhamishiwa publicProfiles kwa utaratibu salama.";
  }catch(error){console.error(error);status.textContent="Imeshindikana kupakia wanachama: "+error.message+(error.code==="permission-denied"?" — Firestore Rules haziruhusu kusoma publicProfiles.":"")}finally{button.disabled=false}
 };
+function renderFeaturedMembers(members){
+ const list=document.getElementById("featuredMembers");if(!list)return;list.innerHTML="";
+ if(!members.length){list.textContent="Bado hakuna wanachama wengine walioonekana kwenye orodha.";return}
+ members.slice(0,12).forEach(member=>{
+  const row=document.createElement("div");row.className="member";const avatar=document.createElement("div");avatar.className="avatar";
+  if(member.photoUrl){const img=document.createElement("img");img.src=member.photoUrl;img.alt="Picha ya profile";img.referrerPolicy="no-referrer";avatar.appendChild(img)}else avatar.textContent=(member.name||"M").trim().charAt(0).toUpperCase();
+  const info=document.createElement("div");info.className="member-info";const name=document.createElement("strong");name.textContent=member.name||"Member";
+  const country=document.createElement("p");country.className="small";country.textContent="Nchi: "+(member.country||"Haijawekwa");
+  const presence=document.createElement("p");presence.className=member.isOnline?"online":"offline";presence.textContent=member.isOnline?"● Online":"○ Offline";
+  info.append(name,country,presence);const chat=document.createElement("button");chat.textContent="Chat";chat.addEventListener("click",()=>{viewedMember=member;document.getElementById("recipientUid").value=member.uid;window.showPage("chat")});
+  row.append(avatar,info,chat);list.appendChild(row);
+ });
+}
 function renderMembers(members){const list=document.getElementById("membersList");list.innerHTML="";if(!members.length){list.textContent="Hakuna mwanachama anayelingana na utafutaji.";return}members.forEach(member=>{
  const row=document.createElement("div");row.className="member";const avatar=document.createElement("div");avatar.className="avatar";
  if(member.photoUrl){const img=document.createElement("img");img.src=member.photoUrl;img.alt="Picha ya profile";img.referrerPolicy="no-referrer";avatar.appendChild(img)}else avatar.textContent=(member.name||"M").trim().charAt(0).toUpperCase();
