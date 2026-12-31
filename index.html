@@ -39,11 +39,11 @@ hr{border:0;border-top:1px solid #edf0f5;margin:12px 0}
 </style>
 </head>
 <body>
-<header><div class="logo">ZAK CHAT</div><p>Connect • Chat • Learn • Earn</p></header>
+<header><div class="logo">ZAK CHAT</div><p>Connect • Learn Kiswahili & English • Chat</p></header>
 <main class="container">
   <div class="card center">
     <h2 id="welcome">Karibu ZAK CHAT</h2>
-    <p id="intro">Ungana na watu duniani na jifunze lugha mpya.</p>
+    <p id="intro">Jifunze Kiswahili au Kiingereza kutoka kwa walimu na wanafunzi duniani kote.</p>
     <button onclick="toggleLanguage()" class="secondary">Kiswahili / English</button>
   </div>
 
@@ -59,16 +59,17 @@ hr{border:0;border-top:1px solid #edf0f5;margin:12px 0}
     </div>
     <div class="card hidden" id="register">
       <h2>Fungua akaunti ya bure</h2>
-      <p class="small">Usajili huu ni wa mwanafunzi/mwanachama wa kawaida. Kuwa mwalimu na kupata mapato kutahitaji maombi na idhini tofauti.</p>
+      <p class="small">Fungua akaunti ya mwanafunzi bure. Chagua lugha unayotaka kujifunza; walimu na wanafunzi wataonekana kwa taarifa zao halisi tu.</p>
       <input id="regName" placeholder="Jina lako" autocomplete="name">
       <input id="regUsername" placeholder="Username (mfano msigwa)">
       <input id="regEmail" type="email" placeholder="Email" autocomplete="email">
       <input id="regPhone" type="tel" placeholder="Namba ya simu (hiari)">
       <input id="regPassword" type="password" placeholder="Password (angalau herufi 6)" autocomplete="new-password">
       <select id="regCountry">
-        <option value="">Chagua nchi</option><option>Tanzania</option><option>Kenya</option><option>Uganda</option><option>Rwanda</option><option>United States</option><option>United Kingdom</option><option>Other</option>
+        <option value="">Chagua nchi</option><option>Tanzania</option><option>Kenya</option><option>Uganda</option><option>Rwanda</option><option>Burundi</option><option>South Africa</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>Germany</option><option>France</option><option>Italy</option><option>Spain</option><option>Netherlands</option><option>Sweden</option><option>Norway</option><option>Japan</option><option>China</option><option>India</option><option>Other</option>
       </select>
-      <input id="regLanguages" placeholder="Lugha (mfano Kiswahili, English)" value="Kiswahili">
+      <input id="regLanguages" placeholder="Lugha unazozungumza (mfano English)">
+      <select id="regLearningGoal"><option value="">Unataka kujifunza lugha gani?</option><option value="Kiswahili">Kiswahili</option><option value="English">English</option><option value="Kiswahili and English">Kiswahili na English</option></select>
       <button id="registerButton" onclick="register()">Jisajili bure</button>
       <button class="secondary" onclick="showLogin()">Rudi Login</button>
     </div>
@@ -93,13 +94,13 @@ hr{border:0;border-top:1px solid #edf0f5;margin:12px 0}
     </nav>
 
     <div id="home" class="page">
-      <div class="card"><h2>Dashboard</h2><p>Karibu kwenye familia ya ZAK CHAT.</p><button onclick="showPage('members')">Tafuta wanachama</button></div>
+      <div class="card"><h2>Dashboard</h2><p>Karibu kwenye familia ya ZAK CHAT.</p><button onclick="showPage('members')">Tafuta wanafunzi</button></div>
       <div class="card" id="communityLinks"><h2>Makundi rasmi ya ZAK CHAT GLOBAL</h2><p>Baada ya akaunti yako ku-activate, jiunge na makundi yote mawili ili upokee taarifa na kuwasiliana na wanachama.</p><a class="community-link business" href="https://chat.whatsapp.com/HTn7esCuiAl9phpqy2wFhd?s=sh&p=a&iam=2" target="_blank" rel="noopener noreferrer">Jiunge na WhatsApp Business</a><a class="community-link" href="https://chat.whatsapp.com/BSTK1Y2EiGiCy249jUaESA?s=sh&p=a&iam=2" target="_blank" rel="noopener noreferrer">Jiunge na WhatsApp Chat</a><p class="small">WhatsApp Business na WhatsApp Chat ni makundi mawili tofauti. Pakua programu husika kwa maelekezo ya msimamizi.</p></div>
       <div class="card">
-        <h2>Wanachama duniani / Members worldwide</h2>
-        <p class="small">Hapa wanaonekana wanachama waliosajiliwa kweli. Unaweza kuona nchi yao na kuchagua mtu wa kuanza naye chat. Hakuna watu wa kubuni wanaoonyeshwa.</p>
+        <h2>Wanafunzi duniani / Students worldwide</h2>
+        <p class="small">Hapa wanaonekana wanafunzi waliosajiliwa kweli wanaotaka kujifunza Kiswahili au English. Hakuna wanafunzi wa kubuni wanaoonyeshwa.</p>
         <div id="featuredMembers"><p class="small">Tunapakia wanachama...</p></div>
-        <button class="secondary" onclick="showPage('members')">Ona wanachama wote</button>
+        <button class="secondary" onclick="showPage('members')">Ona wanafunzi wote</button>
       </div>
       <div class="stat">
         <div class="card"><h3>Wallet</h3><p class="small">Haijawezeshwa</p></div>
@@ -110,10 +111,10 @@ hr{border:0;border-top:1px solid #edf0f5;margin:12px 0}
     </div>
 
     <div id="members" class="page hidden"><div class="card">
-      <h2>Community Members</h2>
-      <p class="small">Picha, jina, username, nchi na lugha pekee huonekana hapa. Email, simu na wallet hubaki private.</p>
-      <input id="memberSearch" placeholder="Tafuta jina, username, nchi au lugha..." oninput="filterMembers()">
-      <button id="refreshMembersButton" onclick="loadMembers()">Refresh members</button>
+      <h2>Wanafunzi / Students</h2>
+      <p class="small">Tafuta wanafunzi kwa jina, nchi au lugha wanayotaka kujifunza. Email, simu na wallet hubaki private.</p>
+      <input id="memberSearch" placeholder="Tafuta mwanafunzi, nchi au lugha ya kujifunza..." oninput="filterMembers()">
+      <button id="refreshMembersButton" onclick="loadMembers()">Refresh students</button>
       <p id="membersMessage" class="small" aria-live="polite"></p><div id="membersList"></div>
     </div></div>
 
@@ -205,7 +206,7 @@ hr{border:0;border-top:1px solid #edf0f5;margin:12px 0}
     </div></div>
   </section>
 </main>
-<footer>ZAK CHAT © 2026<br>Connect • Chat • Learn</footer>
+<footer>ZAK CHAT © 2026<br>Connect • Learn • Chat</footer>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
@@ -242,7 +243,7 @@ function memberIsOnline(member){
  return age>=-30000&&age<120000;
 }
 async function savePublicProfile(user,data){
- const publicData={uid:user.uid,name:(data.name||"Member").toString().slice(0,80),
+ const publicData={uid:user.uid,role:(data.role||"member").toString(),learningGoal:(data.learningGoal||"").toString().slice(0,80),teachingStatus:(data.teachingStatus||"not_requested").toString(),name:(data.name||"Member").toString().slice(0,80),
  username:cleanUsername(data.username||data.name,user.uid),photoUrl:(data.photoUrl||"").toString().slice(0,500),
  country:(data.country||"").toString().slice(0,60),languages:languagesText(data.languages||data.language),
  isOnline:true,lastSeen:serverTimestamp(),updatedAt:serverTimestamp()};
@@ -272,22 +273,23 @@ window.register=async()=>{
  const name=document.getElementById("regName").value.trim(),usernameInput=document.getElementById("regUsername").value.trim();
  const email=document.getElementById("regEmail").value.trim(),phone=document.getElementById("regPhone").value.trim();
  const password=document.getElementById("regPassword").value,country=document.getElementById("regCountry").value;
- const languages=document.getElementById("regLanguages").value.trim()||"Kiswahili";
- if(!name||!email||!password||!country){message("Jaza jina, email, password na nchi. Simu ni hiari.");return}
+ const languages=document.getElementById("regLanguages").value.trim()||"Not specified";
+ const learningGoal=document.getElementById("regLearningGoal").value;
+ if(!name||!email||!password||!country||!learningGoal){message("Jaza jina, email, password, nchi na lugha unayotaka kujifunza.");return}
  if(password.length<6){message("Password iwe na angalau herufi 6.");return}
  setLoading("registerButton",true);registrationInProgress=true;
  try{
   message("Tunasajili akaunti yako...");
   const result=await createUserWithEmailAndPassword(auth,email,password),user=result.user;
   const username=cleanUsername(usernameInput||name,user.uid);
-  const userData={uid:user.uid,name,email:user.email,phone,country,role:"learner",accountType:"free_learner",
+  const userData={uid:user.uid,name,email:user.email,phone,country,role:"learner",learningGoal,accountType:"free_learner",
    status:"active",teachingStatus:"not_requested",language:languages,languages,balance:0,
    emailVerified:false,isOnline:true,createdAt:serverTimestamp(),lastSeen:serverTimestamp(),
    username,photoUrl:"",gender:"not_specified"};
   await setDoc(doc(db,"users",user.uid),userData);
   await savePublicProfile(user,userData);await sendEmailVerification(user);
   ["regName","regUsername","regEmail","regPhone","regPassword"].forEach(id=>document.getElementById(id).value="");
-  document.getElementById("regCountry").value="";message("Akaunti ya bure imefunguliwa. Angalia email kuthibitisha akaunti.");
+  document.getElementById("regCountry").value="";document.getElementById("regLearningGoal").value="";message("Akaunti ya mwanafunzi imefunguliwa bure. Angalia email kuthibitisha akaunti.");
   await loadDashboard(user);
  }catch(error){console.error(error);
   if(error.code==="auth/email-already-in-use")message("Email hii tayari imesajiliwa.");
@@ -375,19 +377,19 @@ window.showPage=page=>{if(!auth.currentUser){message("Ingia kwanza.");return}if(
 window.loadMembers=async()=>{
  const list=document.getElementById("membersList"),status=document.getElementById("membersMessage"),button=document.getElementById("refreshMembersButton");
  list.innerHTML="";status.textContent="Tunapakia wanachama...";button.disabled=true;
- try{const snapshot=await getDocs(collection(db,"publicProfiles"));cachedMembers=[];snapshot.forEach(item=>{const data=item.data();if(data.uid&&data.uid!==auth.currentUser.uid)cachedMembers.push(data)});
+ try{const snapshot=await getDocs(collection(db,"publicProfiles"));cachedMembers=[];snapshot.forEach(item=>{const data=item.data();if(data.uid&&data.uid!==auth.currentUser.uid&&data.role==="learner")cachedMembers.push(data)});
   cachedMembers.sort((a,b)=>(a.name||"").localeCompare(b.name||""));renderMembers(cachedMembers);renderFeaturedMembers(cachedMembers);document.getElementById("memberCount").textContent=cachedMembers.length;
-  status.textContent=cachedMembers.length?cachedMembers.length+" public profiles wamepatikana.":"Hakuna public profiles za wanachama wengine bado. Akaunti za zamani zinahitaji kuhamishiwa publicProfiles kwa utaratibu salama.";
+  status.textContent=cachedMembers.length?cachedMembers.length+" wanafunzi wamepatikana.":"Bado hakuna profile za wanafunzi wengine. Wanafunzi wapya wataonekana baada ya kujisajili na kuhifadhi profile zao.";
  }catch(error){console.error(error);status.textContent="Imeshindikana kupakia wanachama: "+error.message+(error.code==="permission-denied"?" — Firestore Rules haziruhusu kusoma publicProfiles.":"")}finally{button.disabled=false}
 };
 function renderFeaturedMembers(members){
  const list=document.getElementById("featuredMembers");if(!list)return;list.innerHTML="";
- if(!members.length){list.textContent="Bado hakuna wanachama wengine walioonekana kwenye orodha.";return}
+ if(!members.length){list.textContent="Bado hakuna wanafunzi wengine waliojisajili.";return}
  members.slice(0,12).forEach(member=>{
   const row=document.createElement("div");row.className="member";const avatar=document.createElement("div");avatar.className="avatar";
   if(member.photoUrl){const img=document.createElement("img");img.src=member.photoUrl;img.alt="Picha ya profile";img.referrerPolicy="no-referrer";avatar.appendChild(img)}else avatar.textContent=(member.name||"M").trim().charAt(0).toUpperCase();
   const info=document.createElement("div");info.className="member-info";const name=document.createElement("strong");name.textContent=member.name||"Member";
-  const country=document.createElement("p");country.className="small";country.textContent="Nchi: "+(member.country||"Haijawekwa");
+  const country=document.createElement("p");country.className="small";country.textContent="Nchi: "+(member.country||"Haijawekwa")+" • Anajifunza: "+(member.learningGoal||"Haijawekwa");
   const presence=document.createElement("p");const online=memberIsOnline(member);presence.className=online?"online":"offline";presence.textContent=online?"● Online":"○ Offline";
   info.append(name,country,presence);const chat=document.createElement("button");chat.textContent="Chat";chat.addEventListener("click",()=>{viewedMember=member;document.getElementById("recipientUid").value=member.uid;window.showPage("chat")});
   row.append(avatar,info,chat);list.appendChild(row);
@@ -398,7 +400,7 @@ function renderMembers(members){const list=document.getElementById("membersList"
  if(member.photoUrl){const img=document.createElement("img");img.src=member.photoUrl;img.alt="Picha ya profile";img.referrerPolicy="no-referrer";avatar.appendChild(img)}else avatar.textContent=(member.name||"M").trim().charAt(0).toUpperCase();
  const info=document.createElement("div");info.className="member-info";const name=document.createElement("strong");name.textContent=member.name||"Member";
  const username=document.createElement("p");username.className="small";username.textContent="@"+(member.username||"member");
- const details=document.createElement("p");details.className="small";details.textContent=[member.country,languagesText(member.languages||member.language)].filter(Boolean).join(" • ");
+ const details=document.createElement("p");details.className="small";details.textContent=[member.country,"Anajifunza: "+(member.learningGoal||"Haijawekwa"),"Anazungumza: "+languagesText(member.languages||member.language)].filter(Boolean).join(" • ");
  const presence=document.createElement("p");const online=memberIsOnline(member);presence.className=online?"online":"offline";presence.textContent=online?"● Online":"○ Offline";
  info.append(name,username,details,presence);const view=document.createElement("button");view.textContent="View";view.addEventListener("click",()=>openMemberProfile(member));row.append(avatar,info,view);list.appendChild(row);
 })}
@@ -406,7 +408,7 @@ window.filterMembers=()=>{const term=document.getElementById("memberSearch").val
 function openMemberProfile(member){viewedMember=member;document.querySelectorAll(".page").forEach(el=>el.classList.add("hidden"));document.getElementById("memberProfile").classList.remove("hidden");
  const photo=document.getElementById("viewPhoto"),avatar=document.getElementById("viewAvatar");if(member.photoUrl){photo.src=member.photoUrl;photo.classList.remove("hidden");avatar.classList.add("hidden")}else{photo.classList.add("hidden");avatar.classList.remove("hidden");avatar.textContent=(member.name||"M").charAt(0).toUpperCase()}
  document.getElementById("viewName").textContent=member.name||"Member";document.getElementById("viewUsername").textContent="@"+(member.username||"member");
- document.getElementById("viewCountry").textContent="Nchi: "+(member.country||"Haijawekwa");document.getElementById("viewLanguages").textContent="Lugha: "+languagesText(member.languages||member.language);
+ document.getElementById("viewCountry").textContent="Nchi: "+(member.country||"Haijawekwa")+" • Anajifunza: "+(member.learningGoal||"Haijawekwa");document.getElementById("viewLanguages").textContent="Anajifunza: "+(member.learningGoal||"Haijawekwa")+" • Anazungumza: "+languagesText(member.languages||member.language);
  const presence=document.getElementById("viewPresence");const online=memberIsOnline(member);presence.textContent=online?"● Online":"○ Offline";presence.className=online?"online":"offline";
 }
 window.chatWithViewedMember=()=>{if(!viewedMember)return;document.getElementById("recipientUid").value=viewedMember.uid;window.showPage("chat")};
