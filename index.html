@@ -224,8 +224,16 @@ hr{border:0;border-top:1px solid #edf0f5;margin:12px 0}
       <button onclick="logout()" class="danger">Logout</button>
     </div></div>
 
-    <div id="admin" class="page hidden"><div class="card">
-      <h2>ZAK CHAT Admin</h2><p class="green">Super Admin account detected.</p>
+    <div id="admin" class="page hidden"><div class="card center">
+      <h2>ZAK CHAT Founder &amp; Super Admin</h2><p class="green">Akaunti rasmi ya Mwanzilishi imethibitishwa.</p>
+      <img id="adminFounderPhoto" class="profile-photo hidden" alt="Picha rasmi ya Founder wa ZAK CHAT">
+      <h3 id="adminFounderName">Zakaria Msigwa</h3>
+      <p id="adminFounderUsername" class="small">@mrmsigwa2026</p>
+      <p id="adminFounderCountry">Tanzania</p>
+      <p class="small">Founder • ZAK CHAT</p>
+      <button class="secondary" onclick="showPage('profile')">Badilisha picha ya Founder kwenye Profile</button>
+    </div><div class="card">
+      <h2>Dashibodi ya Admin</h2>
       <p>Dashibodi ya usimamizi itaunganishwa na huduma salama za backend.</p>
       <div class="notice">Kipengele hiki cha HTML hakitoi mamlaka ya kifedha. Admin UID ya kuonyesha menyu si kinga ya usalama. Ruhusa za Super Admin lazima zithibitishwe na Firebase Rules/Functions au custom claims upande wa server.</div>
       <p class="small">UID inayotambulika kwa sasa: <span id="adminUidDisplay"></span></p>
@@ -363,6 +371,13 @@ async function loadDashboard(user){
   document.getElementById("adminButton").classList.toggle("hidden",!isAdmin);
   document.getElementById("accountRole").textContent=isAdmin?"ZAK CHAT SUPER ADMIN":(data.teachingStatus==="approved"?"ZAK CHAT TEACHER":"ZAK CHAT LEARNER");
   document.getElementById("adminUidDisplay").textContent=ADMIN_UID;
+  if(isAdmin){
+   document.getElementById("adminFounderName").textContent=data.name||"Zakaria Msigwa";
+   document.getElementById("adminFounderUsername").textContent="@"+(data.username||"mrmsigwa2026");
+   document.getElementById("adminFounderCountry").textContent=data.country||"Tanzania";
+   const founderPhoto=document.getElementById("adminFounderPhoto");
+   if(data.photoUrl){founderPhoto.src=data.photoUrl;founderPhoto.classList.remove("hidden")}else{founderPhoto.classList.add("hidden");founderPhoto.removeAttribute("src")}
+  }
   document.getElementById("profileName").textContent="Jina: "+(data.name||"");
   document.getElementById("profileUsername").textContent="Username: @"+(data.username||"");
   document.getElementById("profileEmail").textContent="Email: "+(data.email||"");
