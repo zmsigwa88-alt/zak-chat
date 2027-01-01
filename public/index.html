@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0A666C">
+  <title>ZAK CHAT - Student Matching</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f3f7f7;
+      color: #183536;
+    }
+    .container {
+      max-width: 500px;
+      margin: 30px auto;
+      padding: 24px;
+      background: white;
+      border-radius: 14px;
+    }
+    h1 { color: #0A666C; }
+    input, select, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 13px;
+      margin: 9px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    button {
+      background: #0A666C;
+      color: white;
+      border: 0;
+      font-weight: bold;
+    }
+    #status {
+      margin-top: 18px;
+      padding: 12px;
+      background: #eef7f6;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>ZAK CHAT</h1>
+    <h2>Student Registration</h2>
+    <p>Find a language teacher automatically.</p>
+
+    <form id="studentForm">
+      <input id="fullName" type="text"
+        placeholder="Full name" required>
+
+      <input id="email" type="email"
+        placeholder="Email address" required>
+
+      <select id="nativeLanguage" required>
+        <option value="">Your native language</option>
+        <option value="en">English</option>
+        <option value="sw">Kiswahili</option>
+        <option value="other">Other</option>
+      </select>
+
+      <select id="learningLanguage" required>
+        <option value="">Language you want to learn</option>
+        <option value="sw">Kiswahili</option>
+        <option value="en">English</option>
+        <option value="both">Both</option>
+      </select>
+
+      <button type="submit">Register as Student</button>
+    </form>
+
+    <section id="status" aria-live="polite">
+      Waiting for registration.
+    </section>
+
+    <section id="matching">
+      <h2>Teacher Matching</h2>
+      <p>Your matched teacher will appear here.</p>
+    </section>
+  </main>
+
+  <!-- Connect this page to the existing ZAK CHAT app.js -->
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
