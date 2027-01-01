@@ -1,0 +1,51 @@
+name: Deploy ZAK CHAT website from supplied ZIP
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "zak-chat-github-pages-final (1).zip"
+      - ".github/workflows/deploy-zak-chat.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract the exact supplied project ZIP
+        run: |
+          mkdir -p site
+          unzip -q "zak-chat-github-pages-final (1).zip" -d site
+          test -f site/public/index.html
+          test -f site/public/app.js
+          test -f site/public/styles.css
+          test -f site/public/manifest.webmanifest
+          test -f site/public/zak-chat-logo.jpg
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website files
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "./site/public"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
