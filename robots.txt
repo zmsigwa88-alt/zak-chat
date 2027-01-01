@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zmsigwa88-alt.github.io/zak-chat/sitemap.xml
